@@ -1,14 +1,14 @@
 import {icon,chips} from './icons.js';
 import {sfx} from './audio.js';export {sfx};
 const KEY='tpa-save-v1';export const MAX=500,EMAX=5,REGEN=300000;
-const fresh=()=>({name:'Wayfarer',xp:0,gold:150,crystals:250,stars:0,relics:0,levels:{},solo:{next:1,stars:{}},soloS:{next:1,stars:{}},curios:[],rush:{best:0,runs:0,coins:0},energy:EMAX,eAt:0,inv:{bomb:2,prism:2,hint:3},owned:['snowman','santa','ember'],skin:'snowman',skinV:2,ach:[],daily:{last:'',streak:0},set:{sfx:true,bgm:true,lite:false,tester:false}});
+const fresh=()=>({name:'Wayfarer',xp:0,gold:150,crystals:250,stars:0,relics:0,levels:{},solo:{next:1,stars:{}},soloS:{next:1,stars:{}},gifts:{common:1,epic:0},tiers:[],chests:[],story:[],seen:{},curios:[],rush:{best:0,runs:0,coins:0},energy:EMAX,eAt:0,inv:{bomb:2,prism:2,fire:1,hint:3},owned:['snowman','santa','ember'],skin:'snowman',skinV:2,ach:[],daily:{last:'',streak:0},set:{sfx:true,bgm:true,lite:false,tester:false}});
 export let S=fresh();
-export function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const f=fresh();S={...f,...d,rush:{...f.rush,...d.rush},inv:{...f.inv,...d.inv},daily:{...f.daily,...d.daily},set:{...f.set,...d.set}};if(d.skinV!==2){S.skin='snowman';S.owned=[...new Set([...S.owned,'snowman','santa'])];S.skinV=2}}}catch(e){}}
+export function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const f=fresh();S={...f,...d,rush:{...f.rush,...d.rush},inv:{...f.inv,...d.inv},daily:{...f.daily,...d.daily},gifts:{...f.gifts,...d.gifts},set:{...f.set,...d.set}};if(d.skinV!==2){S.skin='snowman';S.owned=[...new Set([...S.owned,'snowman','santa'])];S.skinV=2}}}catch(e){}}
 export function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 export function reset(){S=fresh();save()}
 export const level=()=>1+Math.floor(Math.sqrt(S.xp/100));
 export const levelXp=l=>(l-1)**2*100;
-export const SKINS={snowman:{n:'Snowman',c:'#f7fbff',cost:0},santa:{n:'Santa Claus',c:'#d1222c',cost:0},ember:{n:'Trail Rider · Ember',c:'#ff6b4a',cost:0},tide:{n:'Rider · Tide',c:'#39b8ff',cost:300},moss:{n:'Rider · Mossheart',c:'#5fd47a',cost:600},royal:{n:'Rider · Royal Dusk',c:'#b07cff',crystals:20}};
+export const SKINS={penguin:{n:'Classic Penguin',c:'#232a45',cost:900},reindeer:{n:'Red-Nose Reindeer',c:'#b97a45',cost:0,crystals:120},bear:{n:'Polar Bear',c:'#f4f8ff',cost:1500},snowman:{n:'Snowman',c:'#f7fbff',cost:0},santa:{n:'Santa Claus',c:'#d1222c',cost:0},ember:{n:'Trail Rider · Ember',c:'#ff6b4a',cost:0},tide:{n:'Rider · Tide',c:'#39b8ff',cost:300},moss:{n:'Rider · Mossheart',c:'#5fd47a',cost:600},royal:{n:'Rider · Royal Dusk',c:'#b07cff',crystals:20}};
 export const KINDS=['b','r','s'],KNAME={b:'Mystic Burst',r:'Frostline Rush',s:'Forgotten Secrets'};
 export const cleared=n=>KINDS.every(k=>S.levels[n]?.[k]);
 export function current(){let n=1;while(n<MAX&&cleared(n))n++;return n}
@@ -37,10 +37,10 @@ export function award({xp=0,gold=0,crystals=0,relics=0}){
  save();
 }
 export function clear(n,k,stars){const l=S.levels[n]||={},first=!l[k];l[k]=Math.max(stars,l[k]||0);const whole=first&&cleared(n);
- const rw={xp:first?40+n:15,gold:first?30+stars*10+(n>>1):10,crystals:whole?(n%10?3:15):0,relics:whole?1:0};award(rw);return rw}
+ const ev=n%10===0?2:1,rw={xp:(first?40+n:15)*ev,gold:(first?30+stars*10+(n>>1):10)*ev,crystals:whole?(n%10?3:30):0,relics:whole?1:0};if(whole&&ev===2){S.gifts.epic++;toast('Winter Festival complete! Epic gift added')}award(rw);return rw}
 /* solo play (Mystic Burst or Forgotten Secrets on its own): separate level progress that never changes the road */
 export const soloOf=k=>k==='s'?S.soloS:S.solo;
-export function clearSolo(n,stars,k='b'){const p=soloOf(k),first=!p.stars[n];p.stars[n]=Math.max(stars,p.stars[n]||0);p.next=Math.max(p.next,Math.min(MAX,n+1));const rw={xp:first?30+(n>>1):15,gold:first?20+stars*8:10,crystals:first&&n%10===0?10:0};award(rw);return rw}
+export function clearSolo(n,stars,k='b'){const p=soloOf(k),first=!p.stars[n];p.stars[n]=Math.max(stars,p.stars[n]||0);p.next=Math.max(p.next,Math.min(MAX,n+1));const rw={xp:first?30+(n>>1):15,gold:first?20+stars*8:10,crystals:first&&n%10===0?10:0};if(first&&n%10===0){S.gifts.common++;toast('Gift box earned!')}award(rw);return rw}
 /* ui */
 export const $=s=>document.querySelector(s);
 export function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}

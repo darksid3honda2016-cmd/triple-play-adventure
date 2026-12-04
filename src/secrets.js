@@ -29,7 +29,7 @@ export function secrets(root,n,exit,solo){
   if(P.size===2&&pinch){const [a,b]=[...P.values()];zoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2,pinch.wx,pinch.wy)}else if(moved&&P.size===1){intro=1e9;V.x+=dx;V.y+=dy;clamp()}};
  c.onpointercancel=e=>P.delete(e.pointerId);
  c.onpointerup=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;if(moved||paused||over)return;const s=pt(c,e);let x=(s.x-V.x)/V.z;const y=(s.y-V.y)/V.z;if(flip)x=W-x;
-  const pad=14*U/V.z,o=objs.filter(o=>open(o)&&Math.hypot(o.x-x,o.y-y)<o.r+pad).sort((a,b)=>a.r-b.r)[0];
+  const pad=14*U/V.z,at=(o,p)=>Math.hypot(o.x-x,o.y-y)<o.r+p,done=objs.some(o=>o.found&&at(o,0)),o=objs.filter(o=>open(o)&&at(o,done?0:pad)).sort((a,b)=>a.r-b.r)[0];
   if(!o){if(objs.some(o=>!open(o)&&Math.hypot(o.x-x,o.y-y)<o.r))return;sfx('bad');parts.push({x,y,l:25,bad:true});const now=performance.now();misses=[...misses.filter(m=>now-m<5000),now];left-=3;if(misses.length>=4){left-=10;misses=[];clue.textContent='Random tapping! −10 s'}else clue.textContent='Nothing on the list there. −3 s';return}
   o.found=1;flying.push({o,t:0});if(!S.curios.includes(o.name))S.curios.push(o.name);save();sfx('find');hint=null;clue.textContent=o.name+' found!';
   for(let i=0;i<(S.set.lite?10:36);i++){const a=Math.random()*6.3,v=(2+Math.random()*8)*U;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3*U,l:30+Math.random()*30,c:['#ffe27a','#ff8fb0','#9fe8ff','#b6ffb0'][i%4]})}ui();
@@ -49,6 +49,6 @@ export function secrets(root,n,exit,solo){
  ui();raf=requestAnimationFrame(frame);
  const vis=()=>{if(document.hidden&&!paused&&!over)pause()};document.addEventListener('visibilitychange',vis);
  const stop=()=>{clearTimeout(endT);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',vis)};
- stop.debug={solve(){whole();for(let pass=0;pass<3;pass++)for(const o of objs){if(!open(o))continue;const b=c.getBoundingClientRect(),s=Math.min(b.width/CW,b.height/H),e={pointerId:9,clientX:b.left+(b.width-CW*s)/2+(V.x+(flip?W-o.x:o.x)*V.z)*s,clientY:b.top+(b.height-H*s)/2+(V.y+o.y*V.z)*s};c.onpointerdown(e);c.onpointerup(e)}},left:()=>objs.filter(open).length};
+ stop.debug={solve(){whole();for(let pass=0;pass<3;pass++)for(const o of objs){if(!open(o))continue;const b=c.getBoundingClientRect(),s=Math.min(b.width/CW,b.height/H),e={pointerId:9,clientX:b.left+(b.width-CW*s)/2+(V.x+(flip?W-o.x:o.x)*V.z)*s,clientY:b.top+(b.height-H*s)/2+(V.y+o.y*V.z)*s};c.onpointerdown(e);c.onpointerup(e)}},left:()=>objs.filter(open).length,found:n=>got(n),tap(x,y){const b=c.getBoundingClientRect(),s=Math.min(b.width/CW,b.height/H),e={pointerId:9,clientX:b.left+(b.width-CW*s)/2+(V.x+(flip?W-x:x)*V.z)*s,clientY:b.top+(b.height-H*s)/2+(V.y+y*V.z)*s};c.onpointerdown(e);c.onpointerup(e)}};
  return stop;
 }

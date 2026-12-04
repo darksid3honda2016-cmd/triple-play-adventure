@@ -1,14 +1,15 @@
 import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,clear,result,clock,clearSolo} from './core.js';
 import {glow,rng,flake,star} from './art.js';
 const COL=['#ff4d5e','#3fa9ff','#4fe06a','#ffc53a','#b465ff','#ff4f9a'];
-const IMG={};for(const k of['c0','c1','c2','c3','c4','c5','ice','lock','rain','pbomb','prain','pfire','launcher','kinghud','kingbig','bg']){IMG[k]=new Image();IMG[k].src=`img/mb/${k}.${k==='bg'?'jpg':'png'}`}
+const IMG={};for(const k of['c0','c1','c2','c3','c4','c5','ice','lock','rain','pbomb','prain','pfire','launcher','kinghud','kingbig','bg']){IMG[k]=new Image()}
+const load=()=>{for(const k in IMG)if(!IMG[k].src)IMG[k].src=`img/mb/${k}.${k==='bg'?'jpg':'png'}`};
 const W=720,H=1250,R=40,CW=80,RH=70,LX=40,TOP=262,SY=1112,COLS=9,LINE=SY-112;
 const PU=[['bomb','pbomb','bomb',55],['prism','prain','rain',135],['fire','pfire','fire',215]];
 export function spec(n){const k=Math.sqrt((n-1)/499),boss=n%10===0,rows=boss?5:Math.min(8,4+(n/12|0));
  return{boss,hp:Math.round(55+k*150),colors:n<4?3:n<40?4:n<160?5:6,rows,gap:n<3?0:.04+(n%5)*.015,seed:n*7+4,ice:n<3?0:.04+k*.11,lock:n<6?0:.025+k*.09,time:Math.round(boss?260-k*80:rows*26*(1.5-k*.65)+30),drop:Math.round((boss?27:32)-k*17)}}
 let endT;
 export function burst(root,n,exit,solo){
- const L=spec(n),r=rng(L.seed*997);
+ load();const L=spec(n),r=rng(L.seed*997);
  const c=canvas(root,W,H),g=c.getContext('2d');
  let drop=0,left=L.time,dropIn=L.drop,last=performance.now();
  let grid=new Map(),ice=new Map(),lock=new Set();const K=(a,b)=>a+','+b,RC=k=>k.split(',').map(Number);

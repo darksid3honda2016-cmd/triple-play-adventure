@@ -19,6 +19,17 @@ export function buildHero(skin,color){
   ring(.31,.09,red,0,1.66,0);scarf=new T.Group();scarf.position.set(.16,1.66,.28);body.add(scarf);box(.2,.1,.75,red,0,0,.38,scarf);box(.21,.11,.12,m(0xffffff),0,0,.55,scarf);
   cyl(.43,.43,.07,coal,0,2.24,0);cyl(.27,.29,.4,coal,0,2.46,0);cyl(.295,.295,.1,green,0,2.33,0);
   for(const s of[-1,1])arm(s,1.45,g=>{const a=cyl(.035,.05,.75,twig,s*.33,0,0,g);a.rotation.z=Math.PI/2;for(const k of[-.6,.6]){const f=cyl(.02,.025,.22,twig,s*.7,k*.1,0,g);f.rotation.z=Math.PI/2+k*s}ball(.09,red,s*.7,0,0,g)});
+ }else if(skin==='penguin'||skin==='reindeer'||skin==='bear'){
+  const P=skin==='penguin',R=skin==='reindeer',coat=m(P?0x1d2440:R?0xb0703c:0xf4f8ff,P?{}:{emissive:R?0x1a0d05:0x1c2640}),belly=m(P?0xf8fbff:R?0xe8c49a:0xffffff),dark=m(0x151821),red=m(P||R?0xd8313c:0x2a62d8),white=m(0xffffff),orange=m(0xff9a1e);
+  for(const x of[-.22,.22]){const l=new T.Group();l.position.set(x,.6,0);body.add(l);if(!P)cyl(.15,.14,.45,coat,0,-.2,0,l);ball(.17,P?orange:R?dark:coat,0,-.42,-.07,l,[1,.6,1.4]);legs.push(l)}
+  ball(.5,coat,0,1.02,0,body,[1,1.12,.9]);ball(.4,belly,0,.98,-.17,body,[.9,1.1,.8]);ball(.43,coat,0,1.88,0);
+  if(P){ball(.31,belly,0,1.84,-.2,body,[1.05,.95,.8]);const b=add(new T.ConeGeometry(.12,.28,16),orange,0,1.78,-.52);b.rotation.x=-Math.PI/2}else{ball(.2,belly,0,1.76,-.34,body,[1.15,.85,1]);ball(R?.11:.08,R?m(0xff2a2a,{emissive:0xcc0000}):dark,0,1.81,-.55)}
+  for(const x of[-.15,.15]){ball(.075,white,x,2.0,-.37);ball(.05,dark,x,2.0,-.43);ball(.017,white,x+.02,2.025,-.475)}
+  if(!P)for(const s of[-1,1]){ball(.14,coat,s*.34,2.24,0);ball(.075,m(0xd99a8a),s*.34,2.24,-.1)}
+  if(R)for(const s of[-1,1]){const w=m(0x6b4326);const a=cyl(.04,.05,.55,w,s*.25,2.55,.05);a.rotation.z=-s*.4;for(const [y,x] of[[2.55,.4],[2.75,.24]]){const q=cyl(.025,.035,.28,w,s*x,y,.05);q.rotation.z=s*(x>.3?-1.1:.7)}}
+  if(P){ring(.3,.08,white,0,2.17,0);const c=add(new T.ConeGeometry(.3,.55,24),red,.06,2.47,0);c.rotation.z=-.35;ball(.11,white,.26,2.7,0)}
+  ring(.34,.095,red,0,1.52,0);scarf=new T.Group();scarf.position.set(.15,1.5,.3);body.add(scarf);box(.2,.1,.6,red,0,0,.3,scarf);box(.14,.5,.07,red,-.32,1.25,-.45);
+  for(const s of[-1,1])arm(s,1.3,g=>{const a=ball(.2,coat,s*.17,-.14,0,g,[.55,1.5,.6]);a.rotation.z=s*.55;if(R)ball(.09,dark,s*.34,-.38,0,g)});
  }else{
   const santa=skin==='santa';
   const suit=m(santa?0xd1222c:color),trim=m(0xffffff,{roughness:.95}),dark=m(santa?0x1b1b22:0x23283f),face=m(0xf2c29b),gold=m(0xffcf45,{metalness:.8,roughness:.25});
