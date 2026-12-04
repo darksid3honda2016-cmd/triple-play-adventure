@@ -6,6 +6,7 @@ import {burst} from './burst.js';
 import {rush} from './rush.js';
 import {secrets,pic,ART,NAME} from './secrets.js';
 import MENU from './assets/menu.jpg';
+import './touch.js';
 let stop=null,every=null;
 function show(...kids){stop?.();stop=null;clearInterval(every);closeModal();const s=$('#screen');s.className='';s.replaceChildren(...kids.flat().filter(Boolean));s.scrollTop=0;return s}
 const page=(title,back,...kids)=>{music('menu');return show(h('header',{},btn('‹',back||menu,'sm back'),h('h1',{},title),h('span',{class:'sp'})),...kids.flat())};

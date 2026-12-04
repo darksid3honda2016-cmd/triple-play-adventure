@@ -88,3 +88,6 @@ input{background:#0006;border:1px solid #fff4;border-radius:10px;padding:10px;fo
 .chip{display:flex;align-items:center;gap:3px;padding:3px 9px 3px 4px}.chip canvas{width:26px;height:26px}.clue.name{order:-1;font:700 13px Georgia,serif;color:#fff}.hud{order:-2}
 .play .hud .btn{flex:none}#modal .row{width:100%}.card{max-height:92%;overflow-y:auto}
 #screen>header{position:sticky;top:0;z-index:4;padding:4px 0;background:linear-gradient(#1d1650 70%,#1d165000)}
+html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-touch-callout:none}
+#screen,.card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.card{touch-action:pan-y}#screen.menu-screen,#screen.play,#screen.play *{touch-action:none}
+canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none}
