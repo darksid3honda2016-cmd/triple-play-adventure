@@ -91,3 +91,12 @@ input{background:#0006;border:1px solid #fff4;border-radius:10px;padding:10px;fo
 html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-touch-callout:none}
 #screen,.card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.card{touch-action:pan-y}#screen.menu-screen,#screen.play,#screen.play *{touch-action:none}
 canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none}
+#winter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.deco{position:absolute;width:48px;height:62px;background:center/contain no-repeat;filter:drop-shadow(0 6px 6px #0008)}
+.d0{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'><path d='M28 66h6v10h-6z' fill='%23633b22'/><path d='M30 4l18 24H38l16 20H40l18 20H2l18-20H6l16-20H12z' fill='%23155c43'/><path d='M30 4l9 13-9-3-9 3z' fill='white'/><g fill='%23ffd76a'><circle cx='24' cy='28' r='3'/><circle cx='39' cy='44' r='3'/><circle cx='18' cy='60' r='3'/></g><circle cx='33' cy='60' r='3' fill='%23ff6b6b'/></svg>")}
+.d1{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'><g fill='white'><circle cx='30' cy='58' r='17'/><circle cx='30' cy='32' r='12'/></g><path d='M18 22h24v-4h-5V4H23v14h-5z' fill='%2318192a'/><path d='M19 40h22v6H19z' fill='%23e5343f'/><path d='M30 33l15 4-15 2z' fill='%23ff8a1e'/><g fill='%2318192a'><circle cx='25' cy='29' r='2'/><circle cx='35' cy='29' r='2'/><circle cx='30' cy='57' r='2'/></g></svg>")}
+.d2{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'><path d='M8 38h44v36H8zM5 28h50v12H5z' fill='%23d1323f'/><path d='M26 28h8v46h-8z' fill='%23ffd76a'/><path d='M30 28C8 28 14 8 30 24 46 8 52 28 30 28z' fill='%23ffd76a'/></svg>")}
+.d3{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'><path d='M20 74V26c0-24 30-24 30 0' fill='none' stroke='white' stroke-width='11' stroke-linecap='round'/><path d='M20 74V26c0-24 30-24 30 0' fill='none' stroke='%23d1323f' stroke-width='11' stroke-dasharray='8 10'/></svg>")}
+#screen:not(.play):not(.menu-screen){background:radial-gradient(120% 60% at 50% 0,#2b3f8f,transparent),linear-gradient(#142048,#0a1630)}
+.card{box-shadow:0 0 0 4px #14503a,0 20px 50px #000b}
+.card:before{content:"";height:6px;margin:-8px 12px 0;border-radius:9px;background:repeating-linear-gradient(45deg,#e0404c 0 9px,#fff 9px 18px);flex:none}

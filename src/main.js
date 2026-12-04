@@ -1,12 +1,13 @@
 import {S,load,save,reset,level,levelXp,SKINS,ACH,award,MAX,EMAX,KINDS,KNAME,cleared,current,nextKind,unlocked,count,energy,energyWait,clock,$,h,btn,toast,modal,closeModal,sfx} from './core.js';
 import {music,hush} from './audio.js';
 import {icon,chips} from './icons.js';
-import {glow} from './art.js';
+import {glow,flake,lights,sleigh} from './art.js';
 import {burst} from './burst.js';
 import {rush} from './rush.js';
 import {secrets,pic,ART,NAME} from './secrets.js';
 import MENU from './assets/menu.jpg';
 import './touch.js';
+import {winter} from './winter.js';
 let stop=null,every=null;
 function show(...kids){stop?.();stop=null;clearInterval(every);closeModal();const s=$('#screen');s.className='';s.replaceChildren(...kids.flat().filter(Boolean));s.scrollTop=0;return s}
 const page=(title,back,...kids)=>{music('menu');return show(h('header',{},btn('‹',back||menu,'sm back'),h('h1',{},title),h('span',{class:'sp'})),...kids.flat())};
@@ -21,12 +22,13 @@ function fx(){const c=h('canvas',{width:941,height:1672,class:'fx'}),g=c.getCont
   for(const [x,y,r] of [[68,445,34],[152,430,30],[271,483,28],[352,553,20],[853,720-215,38],[585,432,20]])glow(g,x,y,r+Math.sin(t/7+x)*5+Math.random()*3,'rgba(255,170,60,.38)');
   for(let i=0;i<(lite?10:34);i++){const a=Math.max(0,Math.sin(t/18+i*2.3));glow(g,(i*263)%860+40,200+(i*97)%190,4*a+1,`rgba(220,230,255,${a})`)}
   for(let i=0;i<16;i++){const a=Math.max(0,Math.sin(t/12+i*1.7));glow(g,520+(i*89)%330,560+(i*37)%110,5,`rgba(150,220,255,${a*.8})`)}
+  lights(g,36,470,196,22,13,t);lights(g,470,906,196,22,13,t);const sx=(t*1.6)%1900-300;if(sx<1150)sleigh(g,sx,265+Math.sin(sx/190)*35,.65,t);
   const s=t%320;if(s<45){g.strokeStyle=`rgba(255,220,255,${1-s/45})`;g.lineWidth=3;g.beginPath();g.moveTo(880-s*9,215+s*3.4);g.lineTo(940-s*9,193+s*3.4);g.stroke()}
   for(let i=0;i<4;i++)glow(g,((t*(.4+i*.13)+i*260)%1200)-150,430+i*22,95,'rgba(150,170,255,.07)');g.restore();
   for(const [x,y] of [[471,100],[471,790],[471,1425],[92,1028],[850,1028],[470,973],[470,1083]])glow(g,x,y,26+Math.max(0,Math.sin(t/25+x+y))*26,'rgba(180,140,255,.45)');
   const sw=(t*7%1700)-300;g.save();g.beginPath();g.moveTo(75,1028);g.lineTo(150,975);g.lineTo(795,975);g.lineTo(866,1028);g.lineTo(795,1080);g.lineTo(150,1080);g.clip();const l=g.createLinearGradient(sw,0,sw+170,60);l.addColorStop(0,'rgba(120,220,255,0)');l.addColorStop(.5,'rgba(170,235,255,.4)');l.addColorStop(1,'rgba(120,220,255,0)');g.fillStyle=l;g.fillRect(0,960,941,140);g.restore();
   [[190,1180,'255,190,70'],[471,1180,'70,190,255'],[752,1180,'200,100,255']].forEach(([x,y,c],i)=>glow(g,x,y,55+Math.sin(t/20+i*2)*14,`rgba(${c},.28)`));
-  g.globalCompositeOperation='source-over';for(let i=0;i<(lite?6:18);i++){const y=(t*(.9+i%4*.35)+i*211)%1750-40,x=(i*173+Math.sin(t/40+i)*60)%941;g.save();g.translate(x,y);g.rotate(t/30+i);g.fillStyle=i%3?'rgba(225,80,170,.75)':'rgba(180,110,255,.7)';g.beginPath();g.ellipse(0,0,9,4+Math.sin(t/12+i)*2,0,0,7);g.fill();g.restore()}
+  g.globalCompositeOperation='source-over';for(let i=0;i<(lite?6:18);i++){const y=(t*(.9+i%4*.35)+i*211)%1750-40,x=(i*173+Math.sin(t/40+i)*60)%941;g.save();g.translate(x,y);g.rotate(t/30+i);flake(g,0,0,7+i%4*2,'rgba(240,248,255,.85)');g.restore()}
  })();return c}
 function menu(){music('menu');const hot=(x,y,w,ht,label,fn,...kids)=>h('button',{class:'hot','aria-label':label,style:`left:${x/9.41}%;top:${y/16.72}%;width:${w/9.41}%;height:${ht/16.72}%`,onclick:()=>{sfx('tap');fn()}},...kids);
  const online=h('span'),en=h('span'),n=current(),sub=h('small',{});
@@ -50,10 +52,10 @@ function play(n,k){if(n&&!unlocked(n,k)){toast('Finish '+KNAME[nextKind(current(
  const exit=a=>{if(a==='retry')play(n,k);else if(a==='next'){if(k==='s')play(Math.min(MAX,n+1),'b');else play(n,KINDS[KINDS.indexOf(k)+1])}else road(n)};
  stop=k==='b'?burst(root,n,exit):k==='r'?rush(root,n,exit):secrets(root,n,exit);window.__game=stop.debug}
 /* ---------- 500-level road ---------- */
-const REALM=[['Emerald Haven','#1f7a52'],['Crystal Peaks','#2f6db5'],['Forgotten Kingdom','#6b46ab'],['Ember Wastes','#a84a28'],['Starfall Reach','#24307d']];
+const REALM=[['Evergreen Haven','#17694a'],['Candy Cane Peaks','#a8324a'],['North Pole Kingdom','#2f6db5'],['Gingerbread Village','#9a5a2c'],['Starlight Hollow','#3b2f8f']];
 function road(focus){const cur=current();focus||=cur;const H=130,X=n=>50+Math.sin(n*.85)*29,Y=n=>(MAX-n)*H+90,total=MAX*H+60;
  const track=h('div',{class:'road',style:`height:${total}px`});
- for(let a=1;a<=MAX;a+=10){const [name,col]=REALM[(a/10|0)%5];track.append(h('div',{class:'band',style:`top:${Y(a+9)-65}px;height:${H*10}px;--c:${col}`},h('b',{},`${name} · ${a}–${a+9}`)))}
+ for(let a=1;a<=MAX;a+=10){const [name,col]=REALM[(a/10|0)%5];track.append(h('div',{class:'band',style:`top:${Y(a+9)-65}px;height:${H*10}px;--c:${col}`},h('b',{},`${name} · ${a}–${a+9}`),...Array.from({length:7},(_,i)=>{const n=a+i+(i>3?2:0),left=X(Math.min(a+9,n))>50;return h('span',{class:'deco d'+(i+a)%4,style:`top:${80+i*172}px;${left?'left':'right'}:${6+i%3*5}%`})})))}
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 100 ${total}`);svg.setAttribute('preserveAspectRatio','none');
  let d=`M${X(1)} ${Y(1)}`;for(let n=2;n<=MAX;n++)d+=`C${X(n-1)} ${Y(n-1)-H/2} ${X(n)} ${Y(n)+H/2} ${X(n)} ${Y(n)}`;
  svg.innerHTML=`<path d="${d}" class="r1"/><path d="${d}" class="r2"/>`;track.append(svg);
@@ -83,10 +85,10 @@ function daily(){const today=day(new Date()),y=new Date();y.setDate(y.getDate()-
  claimed?wait:btn('Claim today’s reward',()=>{S.daily={last:today,streak};if(d===6)S.inv.hint+=2;const r=R(d);award(r);sfx('win');daily();modal('Reward claimed!',[icon('chest','big'),chips(r)],[btn('Collect',closeModal)])},'big'));
  if(claimed){const f=()=>{const m=new Date();m.setHours(24,0,0,0);const left=m-Date.now();wait.textContent='Next reward in '+clock(left);if(day(new Date())!==today)daily()};f();every=setInterval(f,1000)}}
 function settings(){const row=(k,t)=>h('div',{class:'row'},h('span',{},t),btn(S.set[k]?'On':'Off',()=>{S.set[k]=!S.set[k];save();music();settings()},'sm price'));
- page('Settings',menu,row('sfx','Sound effects'),row('bgm','Music'),row('lite','Battery saver (fewer effects)'),row('tester','Tester mode (all levels, free energy)'),
+ page('Settings',menu,row('sfx','Sound effects'),row('bgm','Music'),h('div',{class:'row'},h('span',{},'Music volume'),btn(['Soft','Medium','Full'][S.set.vol??1],()=>{S.set.vol=((S.set.vol??1)+1)%3;save();music();settings()},'sm price')),row('lite','Battery saver (fewer effects)'),row('tester','Tester mode (all levels, free energy)'),
  h('p',{class:'next'},'No sound on iPhone? Check the silent switch and volume.'),
  btn('Reset all progress',()=>modal('Erase save?',[h('p',{},'This cannot be undone.')],[btn('Erase',()=>{reset();menu()}),btn('Cancel',closeModal,'alt')]),'alt'),h('p',{class:'next'},'Progress saves automatically on this device.'))}
-load();for(const ev of['pointerdown','touchend'])addEventListener(ev,()=>music(),{once:true});
+load();winter($('#app'));for(const ev of['pointerdown','touchend'])addEventListener(ev,()=>music(),{once:true});
 document.addEventListener('visibilitychange',()=>hush(document.hidden));
 for(const ev of['gesturestart','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
 const bar=h('i'),logo=()=>h('div',{class:'logo'},h('small',{},'TRIPLE-PLAY'),h('b',{},'ADVENTURE'));show(h('div',{class:'boot'},logo(),h('div',{class:'meter'},bar),h('p',{},'Waking the realms…')));
