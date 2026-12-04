@@ -10,7 +10,7 @@ https://darksid3honda2016-cmd.github.io/triple-play-adventure/
     npm install
     npm run build      # writes docs/index.html
     npx serve docs
-Commit `docs/` to deploy.
+Commit `index.html` and `docs/` to deploy. Pages works from either main / (root) or main /docs. Edit the page template in `src/template.html`.
 
 ## Layout
 - `src/core.js` save, progression, rewards, achievements, UI helpers, audio
