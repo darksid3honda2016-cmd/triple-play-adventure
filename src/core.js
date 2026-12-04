@@ -1,7 +1,7 @@
 import {icon,chips} from './icons.js';
 import {sfx} from './audio.js';export {sfx};
 const KEY='tpa-save-v1';export const MAX=500,EMAX=5,REGEN=300000;
-const fresh=()=>({name:'Wayfarer',xp:0,gold:150,crystals:250,stars:0,relics:0,levels:{},curios:[],rush:{best:0,runs:0,coins:0},energy:EMAX,eAt:0,inv:{bomb:2,prism:2,hint:3},owned:['snowman','santa','ember'],skin:'snowman',skinV:2,ach:[],daily:{last:'',streak:0},set:{sfx:true,bgm:true,lite:false,tester:false}});
+const fresh=()=>({name:'Wayfarer',xp:0,gold:150,crystals:250,stars:0,relics:0,levels:{},solo:{next:1,stars:{}},curios:[],rush:{best:0,runs:0,coins:0},energy:EMAX,eAt:0,inv:{bomb:2,prism:2,hint:3},owned:['snowman','santa','ember'],skin:'snowman',skinV:2,ach:[],daily:{last:'',streak:0},set:{sfx:true,bgm:true,lite:false,tester:false}});
 export let S=fresh();
 export function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const f=fresh();S={...f,...d,rush:{...f.rush,...d.rush},inv:{...f.inv,...d.inv},daily:{...f.daily,...d.daily},set:{...f.set,...d.set}};if(d.skinV!==2){S.skin='snowman';S.owned=[...new Set([...S.owned,'snowman','santa'])];S.skinV=2}}}catch(e){}}
 export function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -38,6 +38,8 @@ export function award({xp=0,gold=0,crystals=0,relics=0}){
 }
 export function clear(n,k,stars){const l=S.levels[n]||={},first=!l[k];l[k]=Math.max(stars,l[k]||0);const whole=first&&cleared(n);
  const rw={xp:first?40+n:15,gold:first?30+stars*10+(n>>1):10,crystals:whole?(n%10?3:15):0,relics:whole?1:0};award(rw);return rw}
+/* Mystic Burst on its own: separate level progress that never changes the road */
+export function clearSolo(n,stars){const first=!S.solo.stars[n];S.solo.stars[n]=Math.max(stars,S.solo.stars[n]||0);S.solo.next=Math.max(S.solo.next,Math.min(MAX,n+1));const rw={xp:first?30+(n>>1):15,gold:first?20+stars*8:10,crystals:first&&n%10===0?10:0};award(rw);return rw}
 /* ui */
 export const $=s=>document.querySelector(s);
 export function h(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
@@ -47,6 +49,6 @@ export function modal(title,body,buttons){closeModal();const m=h('div',{id:'moda
 export function closeModal(){$('#modal')?.remove()}
 export function canvas(parent,w,h_){const c=h('canvas',{width:w,height:h_,class:'game'});parent.append(c);return c}
 export function pt(c,e){const r=c.getBoundingClientRect();const s=Math.min(r.width/c.width,r.height/c.height);return{x:(e.clientX-r.left-(r.width-c.width*s)/2)/s,y:(e.clientY-r.top-(r.height-c.height*s)/2)/s}}
-export function result(n,k,win,stars,title,lines,rw,exit){if(!win)fail();sfx(win?'win':'lose');
+export function result(n,k,win,stars,title,lines,rw,exit,solo){if(!win)fail();sfx(win?'win':'lose');
  modal(title,[h('div',{class:'stars'},...[0,1,2].map(i=>icon('star',i<stars?'in':'off',i*.25))),...lines.map(t=>h('p',{},t)),chips(rw),!win&&h('p',{},`Energy ${energy()}/${EMAX}`)].filter(Boolean),
- [win&&n&&btn(k==='s'?'Next level':'Next stage',()=>exit('next')),btn(win?'Replay':'Retry',()=>exit('retry'),'alt'),btn('Level road',()=>exit(),'alt')].filter(Boolean))}
+ [win&&n&&!(solo&&n>=MAX)&&btn(k==='s'||solo?'Next level':'Next stage',()=>exit('next')),btn(win?'Replay':'Retry',()=>exit('retry'),'alt'),btn(solo?'Main menu':'Level road',()=>exit(),'alt')].filter(Boolean))}

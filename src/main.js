@@ -37,7 +37,7 @@ function menu(){music('menu');const hot=(x,y,w,ht,label,fn,...kids)=>h('button',
   h('div',{class:'title'},'TRIPLE-PLAY'),h('div',{class:'online'},online),
   hot(34,187,875,563,'Open level road',road),
   hot(50,960,842,134,'Continue Adventure',()=>play(n,nextKind(n))),
-  hot(57,1125,267,163,'Mystic Burst',()=>play(n,'b')),hot(340,1125,263,163,'Frostline Rush',rushMenu),hot(619,1125,266,163,'Forgotten Secrets',()=>play(n,'s')),
+  hot(57,1125,267,163,'Mystic Burst',burstMenu),hot(340,1125,263,163,'Frostline Rush',rushMenu),hot(619,1125,266,163,'Forgotten Secrets',()=>play(n,'s')),
   hot(55,1320,265,80,'Player profile',profile,h('span',{class:'stat a'},'LEVEL '+String(n).padStart(2,'0'))),
   hot(335,1320,270,80,'Gems and inventory',inventory,h('span',{class:'stat b'},'GEMS '+S.crystals)),
   hot(620,1320,270,80,'Energy',energyInfo,h('span',{class:'stat e'},en)),
@@ -47,10 +47,13 @@ function menu(){music('menu');const hot=(x,y,w,ht,label,fn,...kids)=>h('button',
 function energyInfo(){const p=h('p');const f=()=>p.textContent=energy()>=EMAX?'Energy is full.':'Next energy in '+clock(energyWait());f();clearInterval(every);every=setInterval(f,1000);
  modal(`Energy ${energy()}/${EMAX}`,[icon('energy','big'),p,h('p',{},'A failed stage costs 1. One returns every 5 minutes.')],[btn('Refill · 20 gems',()=>{if(energy()>=EMAX)return toast('Already full');if(S.crystals<20)return toast('Not enough gems');S.crystals-=20;S.energy=EMAX;save();sfx('win');menu()}),btn('Close',menu,'alt')])}
 function rushMenu(){const n=current();modal('Frostline Rush',[h('p',{},`Best ${S.rush.best} m`)],[btn(`Level ${n} stage`,()=>play(n,'r')),btn('Endless run',()=>play(0,'r')),btn('Close',closeModal,'alt')])}
-function play(n,k){if(n&&!unlocked(n,k)){toast('Finish '+KNAME[nextKind(current())]+' first');return}if(energy()<1&&!S.set.tester){show();menu();return energyInfo()}
+function burstMenu(){const n=current(),s=S.solo.next,got=Object.values(S.solo.stars).reduce((a,b)=>a+b,0);
+ modal('Mystic Burst',[h('p',{},`Solo level ${s} of ${MAX} · ★ ${got}`)],[btn(`Mystic Burst only · Level ${s}`,()=>play(s,'b',true)),s>1&&btn('Choose a solo level',burstLevels,'alt'),btn(`Adventure road · Level ${n}`,()=>play(n,'b'),'alt'),btn('Close',closeModal,'alt')].filter(Boolean))}
+function burstLevels(){modal('Solo levels',[h('div',{class:'pick'},...Array.from({length:S.solo.next},(_,i)=>S.solo.next-i).map(l=>h('button',{class:l%10?'':'boss',onclick:()=>{sfx('tap');play(l,'b',true)}},h('b',{},''+l),h('small',{},'★'.repeat(S.solo.stars[l]||0)||'·'))))],[btn('Back',burstMenu,'alt')])}
+function play(n,k,solo){if(!solo&&n&&!unlocked(n,k)){toast('Finish '+KNAME[nextKind(current())]+' first');return}if(energy()<1&&!S.set.tester){show();menu();return energyInfo()}
  const root=show();root.className='play';music({b:'burst',r:'rush',s:'secrets'}[k]);
- const exit=a=>{if(a==='retry')play(n,k);else if(a==='next'){if(k==='s')play(Math.min(MAX,n+1),'b');else play(n,KINDS[KINDS.indexOf(k)+1])}else road(n)};
- stop=k==='b'?burst(root,n,exit):k==='r'?rush(root,n,exit):secrets(root,n,exit);window.__game=stop.debug}
+ const exit=a=>{if(solo){if(a==='retry')play(n,k,true);else if(a==='next')play(Math.min(MAX,n+1),k,true);else{menu();burstMenu()}}else if(a==='retry')play(n,k);else if(a==='next'){if(k==='s')play(Math.min(MAX,n+1),'b');else play(n,KINDS[KINDS.indexOf(k)+1])}else road(n)};
+ stop=k==='b'?burst(root,n,exit,solo):k==='r'?rush(root,n,exit):secrets(root,n,exit);window.__game=stop.debug}
 /* ---------- 500-level road ---------- */
 const REALM=[['Evergreen Haven','#17694a'],['Candy Cane Peaks','#a8324a'],['North Pole Kingdom','#2f6db5'],['Gingerbread Village','#9a5a2c'],['Starlight Hollow','#3b2f8f']];
 function road(focus){const cur=current();focus||=cur;const H=130,X=n=>50+Math.sin(n*.85)*29,Y=n=>(MAX-n)*H+90,total=MAX*H+60;

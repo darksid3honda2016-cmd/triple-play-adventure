@@ -1,4 +1,4 @@
-import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,clear,result,clock} from './core.js';
+import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,clear,result,clock,clearSolo} from './core.js';
 import {glow,rng,flake,star} from './art.js';
 const COL=['#ff4d5e','#3fa9ff','#4fe06a','#ffc53a','#b465ff','#ff4f9a'];
 const IMG={};for(const k of['c0','c1','c2','c3','c4','c5','ice','lock','rain','pbomb','prain','pfire','launcher','kinghud','kingbig','bg']){IMG[k]=new Image();IMG[k].src=`img/mb/${k}.${k==='bg'?'jpg':'png'}`}
@@ -7,7 +7,7 @@ const PU=[['bomb','pbomb','bomb',55],['prism','prain','rain',135],['fire','pfire
 export function spec(n){const k=Math.sqrt((n-1)/499),boss=n%10===0,rows=boss?5:Math.min(8,4+(n/12|0));
  return{boss,hp:Math.round(55+k*150),colors:n<4?3:n<40?4:n<160?5:6,rows,gap:n<3?0:.04+(n%5)*.015,seed:n*7+4,ice:n<3?0:.04+k*.11,lock:n<6?0:.025+k*.09,time:Math.round(boss?260-k*80:rows*26*(1.5-k*.65)+30),drop:Math.round((boss?27:32)-k*17)}}
 let endT;
-export function burst(root,n,exit){
+export function burst(root,n,exit,solo){
  const L=spec(n),r=rng(L.seed*997);
  const c=canvas(root,W,H),g=c.getContext('2d');
  let drop=0,left=L.time,dropIn=L.drop,last=performance.now();
@@ -26,7 +26,7 @@ export function burst(root,n,exit){
  function arm(k){if(shot||over)return;if(cur===k){cur=held;held=null;sfx('tap');return}if(!have(k)){sfx('bad');return}if(!special(cur))held=cur;cur=k;sfx('power')}
  function spend(k){if(free[k])free[k]--;else{S.inv[k]--;save()}}
  function swap(){if(!shot&&!special(cur)){[cur,nxt]=[nxt,cur];sfx('turn')}}
- function pause(){if(over||paused)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn('World map',()=>exit(),'alt')])}
+ function pause(){if(over||paused)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn(solo?'Main menu':'World map',()=>exit(),'alt')])}
  const ready=i=>i.complete&&i.naturalWidth;
  const img=(k,x,y,w,h_=w)=>{if(ready(IMG[k]))g.drawImage(IMG[k],x-w/2,y-h_/2,w,h_)};
  function ball(x,y,v,rad=R,key){if(v==='bomb')img('pbomb',x,y,rad*2.15);else if(v==='prism')img('prain',x,y,rad*2.1);else if(v==='fire'){glow(g,x,y,rad*1.9,'#ff7a1acc');img('pfire',x,y,rad*2.1)}else if(v<0)img('rain',x,y,rad*2);
@@ -76,8 +76,8 @@ export function burst(root,n,exit){
   resolve(removed,o)}
  function burnEnd(){const c_=shot.burnt,o={x:shot.x,y:Math.max(TOP,shot.y)};shot=null;resolve(c_,o)}
  function end(win){if(over)return;over=true;aim=null;let stars=0,rw={xp:8,gold:5};
-  if(win){score+=Math.ceil(left)*100;const f=left/L.time;stars=f>.45?3:f>.2?2:1;rw=clear(n,'b',stars);if(L.boss)shake=30}else award(rw);
-  endT=setTimeout(()=>result(n,'b',win,stars,win?L.boss?'Frost King defeated!':'Stage cleared!':left<=0?'Time’s up':'Stage failed',[`Score ${score.toLocaleString()}`],rw,exit),1100)}
+  if(win){score+=Math.ceil(left)*100;const f=left/L.time;stars=f>.45?3:f>.2?2:1;rw=solo?clearSolo(n,stars):clear(n,'b',stars);if(L.boss)shake=30}else award(rw);
+  endT=setTimeout(()=>result(n,'b',win,stars,win?L.boss?'Frost King defeated!':'Stage cleared!':left<=0?'Time’s up':'Stage failed',[`Score ${score.toLocaleString()}`],rw,exit,solo),1100)}
  function panel(x,y,w,h_,fill='#0d1447d9'){g.beginPath();g.moveTo(x+h_/3,y);g.lineTo(x+w-h_/3,y);g.lineTo(x+w,y+h_/2);g.lineTo(x+w-h_/3,y+h_);g.lineTo(x+h_/3,y+h_);g.lineTo(x,y+h_/2);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle='#e8b84b';g.lineWidth=3;g.stroke()}
  function text(s,x,y,z,col='#fff',al='center'){g.font=`800 ${z}px Georgia,serif`;g.textAlign=al;g.textBaseline='middle';g.lineWidth=Math.max(3,z/7);g.strokeStyle='#120a3c';g.lineJoin='round';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
  function round(x,y,r_,on){g.fillStyle='#0b1040e6';g.beginPath();g.arc(x,y,r_,0,7);g.fill();g.strokeStyle=on?'#fff':'#e8b84b';g.lineWidth=on?6:3;g.stroke()}
