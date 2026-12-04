@@ -1,0 +1,21 @@
+/* original animated vector icons */
+import {h} from './core.js';
+let uid=0;
+const D={gold:['#fff3b0','#e08a12',g=>`<circle cx="32" cy="32" r="27" fill="url(#${g})" stroke="#8a4d08" stroke-width="3"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fff6c8" stroke-width="2"/><path d="M32 19l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff8d6"/>`],
+crystals:['#d6fbff','#1466d8',g=>`<path d="M18 8h28l14 17-28 33L4 25z" fill="url(#${g})" stroke="#bfefff" stroke-width="2"/><path d="M4 25h56M18 8l5 17 9 33 9-33 5-17M23 25l9-17 9 17" stroke="#fff9" fill="none" stroke-width="1.5"/>`],
+star:['#fff8c2','#ff9d14',g=>`<path d="M32 4l8 19 21 2-16 14 5 20-18-11-18 11 5-20L3 25l21-2z" fill="url(#${g})" stroke="#a85d06" stroke-width="2"/>`],
+relics:['#f4d6ff','#6b1fc0',g=>`<path d="M32 3l25 19-9 33H16L7 22z" fill="url(#${g})" stroke="#e9c4ff" stroke-width="2"/><circle cx="32" cy="32" r="9" fill="#fff6" /><path d="M32 3v20M7 22l17 7M57 22l-17 7M16 55l11-17M48 55L37 38" stroke="#fff7" stroke-width="1.5"/>`],
+xp:['#c9ffe4','#0e9c74',g=>`<path d="M38 3L12 36h17l-5 25 28-35H34z" fill="url(#${g})" stroke="#dffff0" stroke-width="2"/>`],
+bomb:['#8d8aa8','#14101f',g=>`<circle cx="29" cy="38" r="22" fill="url(#${g})" stroke="#c9c4e8" stroke-width="2"/><path d="M42 21l7-9q6-5 10 1" stroke="#c9a15a" stroke-width="4" fill="none"/><circle cx="58" cy="15" r="6" fill="#ffb21e"/><circle cx="21" cy="30" r="5" fill="#fff8"/>`],
+prism:['#ffd1f4','#3a52e0',g=>`<circle cx="32" cy="32" r="26" fill="url(#${g})"/><path d="M32 10l18 33H14z" fill="#fff5" stroke="#fff" stroke-width="2"/><circle cx="23" cy="20" r="6" fill="#fff9"/>`],
+hint:['#fff2c4','#c0771a',g=>`<circle cx="26" cy="26" r="19" fill="#bfeaff66" stroke="url(#${g})" stroke-width="7"/><path d="M40 40l18 18" stroke="url(#${g})" stroke-width="9" stroke-linecap="round"/><path d="M26 16l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/>`],
+trophy:['#fff0a8','#c97a0c',g=>`<path d="M17 7h30v16c0 20-30 20-30 0zM27 37h10v10h9v10H18V47h9z" fill="url(#${g})" stroke="#8a4d08" stroke-width="2"/><path d="M17 12H6c0 14 6 18 13 18M47 12h11c0 14-6 18-13 18" stroke="url(#${g})" stroke-width="4" fill="none"/>`],
+chest:['#d99a56','#5c2f14',g=>`<path d="M7 29q0-20 25-20t25 20z" fill="url(#${g})" stroke="#ffd76a" stroke-width="3"/><path d="M7 29h50v27H7z" fill="url(#${g})" stroke="#ffd76a" stroke-width="3"/><path d="M26 26h12v15H26z" fill="#ffd76a"/><circle cx="32" cy="33" r="3" fill="#5c2f14"/>`],
+energy:['#fff7b8','#ff8a14',g=>`<path d="M38 3L12 36h17l-5 25 28-35H34z" fill="url(#${g})" stroke="#fff4c4" stroke-width="2"/>`],
+road:['#ffe9a8','#b9761c',g=>`<path d="M22 58C60 44 6 34 40 22 52 17 44 10 36 6" stroke="url(#${g})" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="22" cy="58" r="5" fill="#8ff"/>`],
+bag:['#d3a0ff','#47208a',g=>`<path d="M12 22h40l4 36H8z" fill="url(#${g})" stroke="#ffd76a" stroke-width="3"/><path d="M22 26V16q10-14 20 0v10" stroke="#ffd76a" stroke-width="4" fill="none"/>`],
+book:['#ff9bb0','#7c1838',g=>`<path d="M12 8h40v48H12z" fill="url(#${g})" stroke="#ffd76a" stroke-width="3"/><path d="M32 20l8 12-8 12-8-12z" fill="#ffd76a"/>`],
+gear:['#e6ecff','#55618f',g=>`<circle cx="32" cy="32" r="19" fill="none" stroke="url(#${g})" stroke-width="11"/><circle cx="32" cy="32" r="27" fill="none" stroke="url(#${g})" stroke-width="7" stroke-dasharray="9 12"/>`]};
+const ANIM={gold:'spin',crystals:'float',star:'pulse',relics:'float',chest:'wob',bomb:'wob',prism:'float',hint:'wob',trophy:'shine',energy:'pulse',xp:'pulse'};
+export function icon(k,cls='',delay=0){const [a,b,body]=D[k],g='g'+(++uid),s=h('span',{class:`ic ${ANIM[k]||''} ${cls}`,style:`animation-delay:${delay}s`});s.innerHTML=`<svg viewBox="0 0 64 64"><defs><linearGradient id="${g}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${body(g)}</svg>`;return s}
+export function chips(rw){return h('div',{class:'chips'},...['xp','gold','crystals','relics'].filter(k=>rw[k]).map((k,i)=>{const n=h('b',{},'+0'),start=performance.now()+i*220;(function f(){const p=Math.max(0,Math.min(1,(performance.now()-start)/700));n.textContent='+'+Math.round(rw[k]*p);if(p<1)requestAnimationFrame(f)})();return h('div',{class:'reward',style:`animation-delay:${i*.22}s`},icon(k),n,h('small',{},{xp:'XP',gold:'Gold',crystals:'Gems',relics:'Relics'}[k]))}))}

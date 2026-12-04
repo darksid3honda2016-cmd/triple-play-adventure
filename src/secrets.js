@@ -1,4 +1,4 @@
-import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,toast} from './core.js';
+import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,toast,clear,result,clock} from './core.js';
 import {sky,glow,ridge,pine,castle,rng} from './art.js';
 const W=720,H=940;
 const P=(g,d,c,s='#1b1230')=>{const p=new Path2D(d);g.fillStyle=c;g.fill(p);g.strokeStyle=s;g.lineWidth=2;g.stroke(p)};
@@ -24,10 +24,7 @@ mask:g=>{P(g,'M-26-16C-8-26 8-26 26-16C24 14 10 26 0 26S-24 14-26-16Z','#efe6ff'
 sword:g=>{P(g,'M-3 8V-24L0-30L3-24V8Z','#dce8f5');P(g,'M-15 8H15V14H-15Z','#e8b84a');P(g,'M-4 14H4V27H-4Z','#6b3b22')},
 apple:g=>{P(g,'M0-12C30-28 34 24 8 26Q0 22-8 26C-34 24-30-28 0-12Z','#e0453f');P(g,'M0-12Q-2-24 8-28Q8-17 0-12Z','#4fa84f')}};
 const NAME={key:'Brass key',potion:'Potion flask',feather:'White feather',crown:'Crown',book:'Red tome',mushroom:'Red mushroom',gem:'Green gem',lantern:'Lantern',compass:'Compass',ring:'Ruby ring',scroll:'Sealed scroll',candle:'Candle',shell:'Pink shell',bell:'Bell',glass:'Hourglass',mask:'Pale mask',sword:'Small sword',apple:'Apple'};
-export const SCENES=[
-{n:'Moonwell Grove',seed:5,items:['key','potion','feather','mushroom','gem','apple','bell','shell'],relic:'Moonwell Seed'},
-{n:'Frost Hermit’s Cabin',seed:19,items:['lantern','compass','book','candle','glass','key','ring','scroll','feather'],relic:'Hermit’s Star Chart'},
-{n:'The Throne Archive',seed:41,items:['crown','mask','sword','scroll','ring','gem','glass','book','compass','bell'],relic:'Seal of the Lost King'}];
+export const SCENES=['Moonwell Grove','Frost Hermit’s Cabin','The Throne Archive'];
 function backdrop(n,r){const b=document.createElement('canvas');b.width=W;b.height=H;const g=b.getContext('2d');
  const rect=(x,y,w,h_,a,c)=>{const l=g.createLinearGradient(x,y,x,y+h_);l.addColorStop(0,a);l.addColorStop(1,c);g.shadowColor='#0008';g.shadowBlur=16;g.shadowOffsetY=8;g.fillStyle=l;g.fillRect(x,y,w,h_);g.shadowColor='#0000'};
  if(n===0){sky(g,W,H,'#102552','#1f6b5a');glow(g,540,130,170,'#e8f6ffcc');ridge(g,W,H,430,180,['#215e55','#0d2f33'],8);for(let i=0;i<14;i++)pine(g,r()*W,430+r()*120,45+r()*45);ridge(g,W,H,590,70,['#2e7a4c','#0f3326'],4);
@@ -41,35 +38,60 @@ function backdrop(n,r){const b=document.createElement('canvas');b.width=W;b.heig
  for(let i=0;i<150;i++){const x=r()*W,y=330+r()*(H-340),s=8+r()*20;g.save();g.translate(x,y);g.rotate(r()*7);g.globalAlpha=.75;
   const hue=n===0?90+r()*90:n===1?15+r()*35:220+r()*90;g.fillStyle=`hsl(${hue},40%,${18+r()*30}%)`;g.beginPath();if(i%3===0)g.ellipse(0,0,s,s*.4,0,0,7);else if(i%3===1)g.rect(-s/2,-s/3,s,s*.66);else{g.moveTo(0,-s);g.lineTo(s*.8,s*.6);g.lineTo(-s*.8,s*.6)}g.fill();g.restore()}
  return b}
+/* sprite blended toward the colour behind it, so it sits inside the scenery */
+function sprite(id,color,mix,scale){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.translate(48,48);g.scale(scale,scale);ART[id](g);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=mix;g.fillStyle=color;g.fillRect(0,0,96,96);g.globalAlpha=.18;const l=g.createLinearGradient(0,20,0,80);l.addColorStop(0,'#0000');l.addColorStop(1,'#000');g.fillStyle=l;g.fillRect(0,0,96,96);return c}
+function build(n){const r=rng(n*7919+13),type=(n-1)%3,k=Math.sqrt((n-1)/499),back=backdrop(type,r),bg=back.getContext('2d');
+ if(n>3){bg.globalCompositeOperation='soft-light';bg.globalAlpha=.55;bg.fillStyle=`hsl(${n*47%360},70%,50%)`;bg.fillRect(0,0,W,H);bg.globalCompositeOperation='source-over';bg.globalAlpha=1}
+ const sample=(x,y)=>{const d=bg.getImageData(Math.max(0,Math.min(W-24,x-12)),Math.max(0,Math.min(H-24,y-12)),24,24).data;let a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=d[i+j];return a.map(v=>v/(d.length/4))};
+ const rgb=(c,f=1)=>`rgb(${c.map(v=>Math.min(255,v*f)|0)})`;
+ const ids=Object.keys(ART);for(let i=ids.length-1;i>0;i--){const j=r()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
+ const total=Math.min(12,6+(n/6|0)),list=ids.slice(0,total),decoys=ids.slice(total),mix=.34+k*.2,size=.78-k*.2;
+ const make=(id,x,y,s,m)=>({id,x,y,s,a:r()*6.3,img:sprite(id,rgb(sample(x,y)),m,s)});
+ const props=[];for(let row=0;row<13;row++)for(let col=0;col<10;col++)props.push(make(decoys[r()*decoys.length|0],col*76+r()*60,150+row*61+r()*45,size*(.8+r()*.6),mix+r()*.12));
+ const targets=[];for(const id of list){let x,y,i=0;do{x=50+r()*620;y=170+r()*720}while(i++<300&&targets.some(t=>Math.hypot(t.x-x,t.y-y)<108));targets.push({...make(id,x,y,size,mix),found:0})}
+ /* partial cover: leaves, splinters or cloth drawn over one side of each target */
+ const cover=targets.map(t=>{const a=r()*6.3,c=sample(t.x,t.y);return[0,1,2].map(i=>({x:t.x+Math.cos(a+i*.5-.5)*27*t.s,y:t.y+Math.sin(a+i*.5-.5)*27*t.s,a:r()*6.3,w:(15+r()*9)*t.s,c:rgb(c,.75+r()*.55)}))}).flat();
+ const front=[];for(let i=0;i<150+k*130;i++){const x=r()*W,y=140+r()*(H-150);if(targets.some(t=>Math.hypot(t.x-x,t.y-y)<42))continue;front.push({x,y,a:r()*6.3,w:7+r()*17,c:rgb(sample(x,y),.7+r()*.8)})}
+ return{type,list,targets,props,cover,front,back,total}}
+const put=(g,o)=>{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.drawImage(o.img,-48,-48);g.restore()};
+const bit=(g,o,type)=>{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.fillStyle=o.c;g.beginPath();if(type===1)g.rect(-o.w,-o.w*.22,o.w*2,o.w*.44);else{g.moveTo(-o.w,0);g.quadraticCurveTo(0,-o.w*(type===2?.85:.6),o.w,0);g.quadraticCurveTo(0,o.w*(type===2?.35:.6),-o.w,0)}g.fill();g.strokeStyle='#0005';g.lineWidth=1.5;g.stroke();g.restore()};
 let endT;
 export function secrets(root,n,exit){
- const sc=SCENES[n],r=rng(sc.seed*1231),back=backdrop(n,r),c=canvas(root,W,H),g=c.getContext('2d');
- const place=rng(Date.now()%100000+7),spots=[];
- const objs=sc.items.map(id=>{let x,y,k=0;do{x=55+place()*610;y=120+place()*770}while(k++<200&&spots.some(s=>Math.hypot(s.x-x,s.y-y)<115));const o={id,x,y,s:.8+place()*.25,a:place()*1.4-.7,found:0};spots.push(o);return o});
- let t=0,hint=null,time=0,miss=0,used=0,paused=false,over=false,raf,parts=[],last=performance.now();
- const hud=h('div',{class:'hud'}),list=h('div',{class:'list'}),clue=h('div',{class:'clue'},'Tap an item in the list for a clue.'),timer=h('span');
- const hb=btn('',()=>{const o=objs.find(o=>!o.found);if(!o||over)return;if(!S.inv.hint){toast('No hints left — buy more in Inventory');return}S.inv.hint--;used++;save();hint={o,l:240};ui()},'sm');
- hud.append(btn('II',pause,'sm'),h('span',{},sc.n),timer,hb);root.append(hud,clue,list);
- const where=o=>`${o.y<340?'high up':o.y<640?'around the middle':'down low'}, ${o.x<240?'on the left':o.x<480?'near the centre':'on the right'}`;
- function ui(){hb.textContent='Hint ×'+S.inv.hint;list.replaceChildren(...objs.map(o=>h('button',{class:'chip'+(o.found?' got':''),onclick:()=>clue.textContent=o.found?NAME[o.id]+' — already found.':`${NAME[o.id]}: look ${where(o)}.`},NAME[o.id])))}
- function pause(){if(over)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn('World map',()=>exit(),'alt')])}
- c.onpointerup=e=>{if(paused||over)return;const p=pt(c,e);const o=objs.filter(o=>!o.found).find(o=>Math.hypot(o.x-p.x,o.y-p.y)<42);
-  if(!o){miss++;parts.push({...p,l:25,bad:true});if(miss%5===0){time+=10;clue.textContent='Careless tapping! +10 s'}return}
-  o.found=1;sfx('find');hint=null;clue.textContent=NAME[o.id]+' found!';for(let i=0;i<(S.set.lite?5:18);i++)parts.push({x:o.x,y:o.y,vx:Math.random()*8-4,vy:Math.random()*8-5,l:40});ui();
-  if(objs.every(o=>o.found))end()};
- function end(){over=true;const stars=Math.max(1,3-(time>120)-(used>1||time>240));const first=!S.scenes[n];S.scenes[n]={stars:Math.max(stars,S.scenes[n]?.stars||0),time:Math.round(Math.min(time,S.scenes[n]?.time??1e9))};const rw={xp:first?150:50,gold:first?150:40,crystals:first?5:0,relics:first?1:0};award(rw);sfx('win');
-  endT=setTimeout(()=>modal('Secret uncovered!',[h('div',{class:'stars'},'★'.repeat(stars)+'☆'.repeat(3-stars)),h('p',{},first?'Artifact: '+sc.relic:'Scene replayed'),h('p',{},`+${rw.xp} XP · +${rw.gold} gold`+(first?' · +5 crystals':''))],[btn('World map',()=>exit()),btn('Search again',()=>exit('retry'),'alt')]),1000)}
- function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(paused)return;t++;if(!over)time+=dt;timer.textContent=`${time/60|0}:${String(time%60|0).padStart(2,'0')}`;
-  g.drawImage(back,0,0);
-  for(const o of objs){if(o.found>40)continue;g.save();let s=o.s,y=o.y;if(o.found){o.found++;s*=1+o.found/25;y-=o.found*2;g.globalAlpha=1-o.found/41}g.translate(o.x,y);g.rotate(o.a);g.scale(s,s);g.shadowColor='#0009';g.shadowBlur=8;g.shadowOffsetY=5;g.filter='saturate(.75) brightness(.88)';ART[o.id](g);g.restore();
-   if(!S.set.lite&&!o.found&&(t+o.x|0)%260<18)glow(g,o.x+10,o.y-10,12,'#ffffffcc')}
-  if(!S.set.lite)for(let i=0;i<22;i++)glow(g,(i*97+Math.sin(t/70+i)*30)%W,(i*53+t*(n===1?.9:.25))%H,n===1?5:9,n===2?'#c8a8ff55':'#fff3bd66');
-  if(hint){g.strokeStyle='#ffe27a';g.lineWidth=6;g.beginPath();g.arc(hint.o.x,hint.o.y,55+Math.sin(t/6)*10,0,7);g.stroke();glow(g,hint.o.x,hint.o.y,90,'#ffe27a55');if(--hint.l<0)hint=null}
+ const B=build(n),{targets:objs,type}=B,k=Math.sqrt((n-1)/499),limit=Math.round(B.total*(22-k*13)),c=canvas(root,W,H),g=c.getContext('2d');
+ const layer=document.createElement('canvas');layer.width=W;layer.height=H;
+ function compose(){const l=layer.getContext('2d');l.drawImage(B.back,0,0);B.props.forEach(o=>put(l,o));objs.forEach(o=>{if(!o.found)put(l,o)});B.cover.forEach(o=>bit(l,o,type));B.front.forEach(o=>bit(l,o,type));const v=l.createRadialGradient(W/2,H/2,230,W/2,H/2,620);v.addColorStop(0,'#0000');v.addColorStop(1,'#000a');l.fillStyle=v;l.fillRect(0,0,W,H)}
+ let t=0,hint=null,left=limit,used=0,misses=[],paused=false,over=false,raf,parts=[],flying=[],last=performance.now(),V={z:1,x:0,y:0};
+ const hud=h('div',{class:'hud'}),list=h('div',{class:'list'}),clue=h('div',{class:'clue'},'Pinch or tap 🔍 to zoom · drag to look around'),timer=h('span',{class:'time'});
+ const hb=btn('',()=>{const o=objs.find(o=>!o.found);if(!o||over||paused)return;if(!S.inv.hint){toast('No hints left — buy more in Inventory');return}S.inv.hint--;used++;save();hint={o,l:200};zoom(1,360,470);ui()},'sm');
+ const zb=btn('🔍',()=>zoom(V.z<1.5?2:1,360,470),'sm');
+ hud.append(btn('II',pause,'sm'),h('span',{},`Lv ${n}`),timer,zb,hb);root.append(hud,h('div',{class:'clue name'},SCENES[type]),clue,list);
+ function zoom(z,sx,sy,wx=(sx-V.x)/V.z,wy=(sy-V.y)/V.z){V.z=Math.max(1,Math.min(3,z));V.x=Math.min(0,Math.max(W*(1-V.z),sx-wx*V.z));V.y=Math.min(0,Math.max(H*(1-V.z),sy-wy*V.z))}
+ const where=o=>`${o.y<400?'high up':o.y<650?'around the middle':'down low'}, ${o.x<240?'on the left':o.x<480?'near the centre':'on the right'}`;
+ function ui(){hb.textContent='Hint '+S.inv.hint;list.replaceChildren(...objs.map(o=>h('button',{class:'chip'+(o.found?' got':''),onclick:()=>{sfx('tap');clue.textContent=o.found?NAME[o.id]+' — found.':k<.3?`${NAME[o.id]}: look ${where(o)}.`:`Seek the ${NAME[o.id].toLowerCase()}.`}},pic(o.id),NAME[o.id])))}
+ function pause(){if(over)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn('Level road',()=>exit(),'alt')])}
+ const P_=new Map();let moved=false,pinch=null;
+ c.onpointerdown=e=>{if(!P_.size)moved=false;P_.set(e.pointerId,{...pt(c,e),sx:0});try{c.setPointerCapture(e.pointerId)}catch(x){}if(P_.size===2){const [a,b]=[...P_.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z,wx:(mx-V.x)/V.z,wy:(my-V.y)/V.z};moved=true}};
+ c.onpointermove=e=>{const q=P_.get(e.pointerId);if(!q||paused)return;const p=pt(c,e),dx=p.x-q.x,dy=p.y-q.y;q.sx+=Math.hypot(dx,dy);q.x=p.x;q.y=p.y;if(q.sx>18)moved=true;
+  if(P_.size===2&&pinch){const [a,b]=[...P_.values()];zoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2,pinch.wx,pinch.wy)}else if(moved&&P_.size===1){V.x=Math.min(0,Math.max(W*(1-V.z),V.x+dx));V.y=Math.min(0,Math.max(H*(1-V.z),V.y+dy))}};
+ c.onpointercancel=e=>P_.delete(e.pointerId);
+ c.onpointerup=e=>{P_.delete(e.pointerId);if(P_.size<2)pinch=null;if(moved||paused||over)return;const s=pt(c,e),p={x:(s.x-V.x)/V.z,y:(s.y-V.y)/V.z};
+  const o=objs.filter(o=>!o.found).find(o=>Math.hypot(o.x-p.x,o.y-p.y)<Math.max(24,36*o.s));
+  if(!o){sfx('bad');parts.push({...p,l:25,bad:true});const now=performance.now();misses=[...misses.filter(m=>now-m<5000),now];left-=3;if(misses.length>=4){left-=10;misses=[];clue.textContent='Random tapping! −10 s'}else clue.textContent='Nothing there. −3 s';return}
+  o.found=1;flying.push({o,t:0});if(!S.curios.includes(o.id))S.curios.push(o.id);save();compose();sfx('find');hint=null;clue.textContent=NAME[o.id]+' found!';for(let i=0;i<(S.set.lite?5:18);i++)parts.push({x:o.x,y:o.y,vx:Math.random()*8-4,vy:Math.random()*8-5,l:40});ui();
+  if(objs.every(o=>o.found))end(true)};
+ function end(win){if(over)return;over=true;const f=left/limit,stars=win?(f>.4&&used<2?3:f>.15?2:1):0;let rw={xp:5,gold:5};if(win)rw=clear(n,'s',stars);else award(rw);
+  endT=setTimeout(()=>result(n,'s',win,stars,win?'Secret uncovered!':'Time’s up',[`${objs.filter(o=>o.found).length} of ${objs.length} found`],rw,exit),1000)}
+ function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(paused)return;t++;if(!over){left-=dt;if(left<=0){left=0;end(false)}}timer.textContent=clock(left*1000);timer.classList.toggle('low',left<20);
+  g.setTransform(1,0,0,1,0,0);g.setTransform(V.z,0,0,V.z,V.x,V.y);g.drawImage(layer,0,0);
+  if(!S.set.lite)for(let i=0;i<22;i++)glow(g,(i*97+Math.sin(t/70+i)*30)%W,(i*53+t*(type===1?.9:.25))%H,type===1?5:9,type===2?'#c8a8ff44':'#fff3bd44');
+  flying=flying.filter(f=>{f.t++;g.save();g.translate(f.o.x,f.o.y-f.t*2);const s=1+f.t/16;g.scale(s,s);g.globalAlpha=1-f.t/45;glow(g,0,0,60,'#ffe89acc');ART[f.o.id](g);g.restore();return f.t<45});
+  if(hint){g.strokeStyle='#ffe27a';g.lineWidth=5;g.beginPath();g.arc(hint.o.x,hint.o.y,62+Math.sin(t/6)*10,0,7);g.stroke();if(--hint.l<0)hint=null}
   parts=parts.filter(p=>{if(p.bad){g.strokeStyle=`rgba(255,110,110,${p.l/25})`;g.lineWidth=4;g.beginPath();g.arc(p.x,p.y,30-p.l,0,7);g.stroke()}else{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;glow(g,p.x,p.y,12,'#ffe89add')}return --p.l>0})}
- ui();raf=requestAnimationFrame(frame);
+ compose();ui();raf=requestAnimationFrame(frame);
  const vis=()=>{if(document.hidden&&!paused&&!over)pause()};document.addEventListener('visibilitychange',vis);
  const stop=()=>{clearTimeout(endT);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',vis)};
- stop.debug={solve(){for(const o of objs){const b=c.getBoundingClientRect(),s=Math.min(b.width/W,b.height/H);c.onpointerup({clientX:b.left+(b.width-W*s)/2+o.x*s,clientY:b.top+(b.height-H*s)/2+o.y*s})}}};
+ stop.debug={solve(){V={z:1,x:0,y:0};for(const o of objs){const b=c.getBoundingClientRect(),s=Math.min(b.width/W,b.height/H),e={pointerId:9,clientX:b.left+(b.width-W*s)/2+o.x*s,clientY:b.top+(b.height-H*s)/2+o.y*s};c.onpointerdown(e);c.onpointerup(e)}}};
  return stop;
 }
+export function pic(id,got=true){const c=document.createElement('canvas');c.width=c.height=70;const g=c.getContext('2d');g.translate(35,35);ART[id](g);if(!got){g.globalCompositeOperation='source-atop';g.fillStyle='#0b0724d0';g.fillRect(-35,-35,70,70)}return c}
 export {ART,NAME};
