@@ -4,7 +4,7 @@ import {icon,chips} from './icons.js';
 import {glow,flake,lights,sleigh} from './art.js';
 import {burst} from './burst.js';
 import {rush} from './rush.js';
-import {secrets,pic,ART,NAME} from './secrets.js';
+import {secrets,pic,CURIOS} from './secrets.js';
 import MENU from './assets/menu.jpg';
 import './touch.js';
 import {winter} from './winter.js';
@@ -77,7 +77,7 @@ function inventory(){const buy=(cost,cur,fn)=>{if(S[cur]<cost)return toast('Not 
  ...Object.entries(SKINS).map(([k,v])=>h('div',{class:'row card2'},h('div',{class:'slot'},rider(k,v.c)),h('span',{},v.n),S.skin===k?h('small',{},'Equipped'):S.owned.includes(k)?btn('Equip',()=>{S.skin=k;save();inventory()},'sm price'):price(v.crystals||v.cost,v.crystals?'crystals':'gold',()=>{S.owned.push(k);S.skin=k}))))}
 function collection(){const done=count(),got=done/10|0;
  page('Collection',menu,h('h2',{},`Realm artifacts ${got}/50`),h('p',{},'One artifact for every 10 levels completed.'),h('div',{class:'icons'},...Array.from({length:Math.min(50,got+4)},(_,i)=>h('figure',{class:i<got?'':'lock'},icon(i<got?'relics':'chest',i<got?'':'off',i*.15),h('figcaption',{},i<got?REALM[i%5][0]+' '+(1+(i/5|0)):'Level '+(i+1)*10)))),
- h('h2',{},`Curios ${S.curios.length}/${Object.keys(ART).length}`),h('div',{class:'icons'},...Object.keys(ART).map((id,i)=>{const g=S.curios.includes(id);return h('figure',{class:g?'bob':'',style:`animation-delay:${-i*.2}s`},pic(id,g),h('figcaption',{},g?NAME[id]:'?'))})))}
+ h('h2',{},`Curios ${CURIOS.filter(c=>S.curios.includes(c)).length}/${CURIOS.length}`),h('div',{class:'icons'},...CURIOS.map((id,i)=>{const g=S.curios.includes(id);return h('figure',{class:g?'bob':'',style:`animation-delay:${-i*.2}s`},pic(id,g),h('figcaption',{},g?id:'?'))})))}
 const day=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 function daily(){const today=day(new Date()),y=new Date();y.setDate(y.getDate()-1);const claimed=S.daily.last===today,streak=claimed?S.daily.streak:S.daily.last===day(y)?S.daily.streak+1:1,d=(streak-1)%7;
  const R=i=>({gold:50+i*25,xp:20,crystals:i===6?10:i%3===2?3:0});const wait=h('p',{class:'next'});

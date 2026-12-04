@@ -14,6 +14,8 @@ Commit `index.html` and `docs/` to deploy. Pages works from either main / (root)
 
 - Snow Rush characters: Snowman (default), Santa Claus and the trail riders, all original 3D models in `src/hero.js`
 
+- Hidden objects use five painted scenes plus five full-size ones (`src/img/`); hotspots in `src/scenes.js`, animation in `src/scenefx.js`
+
 ## Layout
 - `src/cor## v0.2
 - Main menu built from the supplied artwork (`src/assets/menu.jpg`) with live buttons, stats and effects

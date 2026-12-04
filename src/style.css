@@ -85,7 +85,8 @@ input{background:#0006;border:1px solid #fff4;border-radius:10px;padding:10px;fo
 .btn.jump{position:sticky;bottom:0;align-self:flex-end;z-index:3}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:linear-gradient(#43358f,#171240);border:1px solid #ffffff33;text-align:center}.day:last-child{grid-column:span 3}.day .ic{width:42px;height:42px}.day small{font-size:11px}.day.lock .ic,.day.done .ic{animation:none}.day.now{border:2px solid #ffd76a;box-shadow:0 0 18px #ffd76a99}
 .icons .ic{width:48px;height:48px}.icons figure{padding:6px 2px;border-radius:12px;background:#ffffff12}.bob canvas{animation:float 2.6s ease-in-out infinite}
-.chip{display:flex;align-items:center;gap:3px;padding:3px 9px 3px 4px}.chip canvas{width:26px;height:26px}.clue.name{order:-1;font:700 13px Georgia,serif;color:#fff}.hud{order:-2}
+.chip{display:flex;align-items:center;gap:3px;padding:3px 9px 3px 4px}.chip canvas{width:26px;height:26px}.play .list{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 6px}.play .chip{font-size:10.5px;padding:3px 4px 3px 3px;line-height:1.15;justify-content:flex-start;text-align:left;min-height:30px}.play .chip canvas{width:22px;height:22px;flex:none}
+.clue.name{order:-1;font:700 13px Georgia,serif;color:#fff}.hud{order:-2}
 .play .hud .btn{flex:none}#modal .row{width:100%}.card{max-height:92%;overflow-y:auto}
 #screen>header{position:sticky;top:0;z-index:4;padding:4px 0;background:linear-gradient(#1d1650 70%,#1d165000)}
 html,body{position:fixed;inset:0;width:100%;touch-action:none;-webkit-touch-callout:none}
