@@ -74,7 +74,7 @@ export function rush(root,n,exit){
  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
   if(!paused&&!over){t+=dt;speed=Math.min(33+K*9,16+K*12+dist/(n?55:60));const mv=speed*dt*(pw.boost>0?1.5:1);
    for(const k in pw)pw[k]=Math.max(0,pw[k]-(pw[k]>0?dt:0));grace=Math.max(0,grace-dt);if(pw.boost>0)grace=Math.max(grace,.8);
-   if(dist>=avNext&&!avT)startAv();if(avT>0){avT=Math.max(0,avT-dt);if(avT<8)danger+=dt*(.055+(n?K:Math.min(1,dist/3000))*.055);if(pw.boost>0)danger-=dt*.2;danger=Math.max(0,danger);if((rumbleT-=dt)<=0){sfx('rumble');rumbleT=2.4}shake=Math.max(shake,.05+danger*.08);if(danger>=1){danger=1;end(false,'Buried by the avalanche!')}else if(!avT)say('You outran it!')}
+   if(dist>=avNext&&!avT)startAv();if(avT>0){avT=Math.max(0,avT-dt);if(avT<8)danger+=dt*(.115+(n?K:Math.min(1,dist/3000))*.045);if(pw.boost>0)danger-=dt*.2;danger=Math.max(0,danger);if((rumbleT-=dt)<=0){sfx('rumble');rumbleT=2.4}shake=Math.max(shake,.05+danger*.08);if(danger>=1){danger=1;end(false,'Buried by the avalanche!')}else if(!avT)say('You outran it!')}
    const zn=zoneAt(dist);if(zn!==zone){setZone(zn);say(ZONES[zn][0])}dist+=mv;next-=mv;if(next<=0){section(-75);next=speed*(1.08-(n?K:Math.min(1,dist/3000))*.12-(n?K:Math.min(1,dist/3000))*.3+Math.random()*.2);if(goal&&dist>goal-70)next=999}
    vy-=28*dt;y=Math.max(0,y+vy*dt);if(y===0&&vy<0)vy=0;slide=Math.max(0,slide-dt);
    hero.position.x+=(lane*LANE-hero.position.x)*Math.min(1,dt*14);hero.position.y=y;body.rotation.z=(hero.position.x-lane*LANE)*.18;body.rotation.x=slide?1.1:-.12;body.rotation.y=t<1.2?Math.PI:Math.PI*Math.max(0,1-(t-1.2)/.5);body.position.y=slide?.15:Math.sin(t*14)*.03;
