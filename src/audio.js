@@ -26,6 +26,11 @@ const FX={tap:t=>bell(86,t,.18,.045),
  rumble:t=>{noise(t,1.6,.16,170);noise(t+.3,1.4,.1,110);tone(31,t,1.5,.07,'sine',master,26)},
  power:t=>{[72,79,84,91].forEach((n,i)=>bell(n,t+i*.05,.4,.05));jingle(t+.2,.04)},
  shield:t=>{bell(67,t,.6,.07);noise(t,.3,.07,2400,'bandpass')},
+ shatter:t=>{noise(t,.16,.045,4200,'bandpass');[84,91,96].forEach((n,i)=>bell(n,t+i*.035,.22,.026))},
+ ice:t=>{noise(t,.12,.05,5200,'bandpass');bell(100,t,.2,.025)},
+ unlock:t=>{bell(79,t,.12,.045);bell(91,t+.09,.35,.045)},
+ boom:t=>{noise(t,.5,.16,420);tone(40,t,.4,.09,'sine',master,28);jingle(t+.12,.04)},
+ boss:t=>{tone(45,t,.6,.055,'triangle',master,38);noise(t,.5,.05,300);bell(69,t+.1,.5,.025)},
  crackle:t=>{for(let i=0;i<3;i++)noise(t+i*.05*Math.random()*3,.025,.012+Math.random()*.012,1200+Math.random()*1800,'bandpass')},
  lose:t=>[72,69,65,60].forEach((n,i)=>bell(n,t+i*.2,.6,.045))};
 export function sfx(k){if(!S.set.sfx)return;try{init();FX[k]?.(ac.currentTime+.005)}catch(e){}}
