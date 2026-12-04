@@ -1,4 +1,4 @@
-import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,toast,clear,result,clock} from './core.js';
+import {S,save,award,sfx,h,btn,modal,closeModal,canvas,pt,toast,clear,result,clock,clearSolo} from './core.js';
 import {rng,flake,star,sleigh} from './art.js';
 import {SCENES} from './scenes.js';
 import {FX,crackles} from './scenefx.js';
@@ -6,7 +6,7 @@ export const CURIOS=[...new Set(SCENES.flatMap(s=>s.items.map(i=>i[0])))];
 export function pic(name,got=true){const c=document.createElement('canvas');c.width=c.height=70;const g=c.getContext('2d'),s=SCENES.find(s=>s.items.some(i=>i[0]===name)),[x,y,r]=s.items.find(i=>i[0]===name)[1][0];
  const draw=()=>{g.beginPath();g.arc(35,35,33,0,7);g.clip();g.drawImage(s.img,x-r,y-r,r*2,r*2,0,0,70,70);if(!got){g.fillStyle='#0b0724e8';g.fillRect(0,0,70,70)}};s.img.complete?draw():s.img.addEventListener('load',draw);return c}
 let endT;
-export function secrets(root,n,exit){
+export function secrets(root,n,exit,solo){
  const si=(n-1)%SCENES.length,sc=SCENES[si],W=sc.w,H=sc.h,U=W/720,flip=Math.floor((n-1)/SCENES.length)%2===1,CW=Math.min(W,Math.round(H*.86)),minZ=CW/W,k=Math.sqrt((n-1)/499),r=rng(n*7919+13);
  const kinds=sc.items.map(i=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,sc.all?99:Math.min(sc.items.length,(W>H*1.3?10:6)+(n/10|0)));
  const need=Object.fromEntries(kinds.map(([k,p,m])=>[k,m||p.length])),total=Object.values(need).reduce((a,b)=>a+b,0),got=k=>objs.filter(o=>o.name===k&&o.found).length,open=o=>!o.found&&got(o.name)<need[o.name];
@@ -22,7 +22,7 @@ export function secrets(root,n,exit){
  const whole=()=>zoom(minZ,0,0,0,0);
  const where=o=>{const x=flip?W-o.x:o.x;return`${o.y<H*.33?'high up':o.y<H*.66?'around the middle':'down low'}, ${x<W/3?'on the left':x<W*2/3?'near the centre':'on the right'}`};
  function ui(){hb.textContent='Hint '+S.inv.hint;list.replaceChildren(...kinds.map(([name])=>{const all=objs.filter(o=>o.name===name),f=got(name),m=need[name];return h('button',{class:'chip'+(f>=m?' got':''),onclick:()=>{sfx('tap');const o=all.find(open);clue.textContent=!o?name+' — all found.':k<.3?`${name}: look ${where(o)}.`:`Seek the ${name.toLowerCase()}.`}},k<.3?pic(name):null,`${name} ${f}/${m}`)}))}
- function pause(){if(over)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn('Level road',()=>exit(),'alt')])}
+ function pause(){if(over)return;paused=true;modal('Paused',[],[btn('Resume',()=>{closeModal();paused=false}),btn('Restart',()=>exit('retry'),'alt'),btn(solo?'Main menu':'Level road',()=>exit(),'alt')])}
  const P=new Map();let moved=false,pinch=null;
  c.onpointerdown=e=>{if(!P.size)moved=false;P.set(e.pointerId,{...pt(c,e),sx:0});try{c.setPointerCapture(e.pointerId)}catch(x){}if(P.size===2){const [a,b]=[...P.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:V.z,wx:(mx-V.x)/V.z,wy:(my-V.y)/V.z};moved=true}};
  c.onpointermove=e=>{const q=P.get(e.pointerId);if(!q||paused)return;const p=pt(c,e),dx=p.x-q.x,dy=p.y-q.y;q.sx+=Math.hypot(dx,dy);q.x=p.x;q.y=p.y;if(q.sx>18*U)moved=true;
@@ -34,8 +34,8 @@ export function secrets(root,n,exit){
   o.found=1;flying.push({o,t:0});if(!S.curios.includes(o.name))S.curios.push(o.name);save();sfx('find');hint=null;clue.textContent=o.name+' found!';
   for(let i=0;i<(S.set.lite?10:36);i++){const a=Math.random()*6.3,v=(2+Math.random()*8)*U;parts.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3*U,l:30+Math.random()*30,c:['#ffe27a','#ff8fb0','#9fe8ff','#b6ffb0'][i%4]})}ui();
   if(!objs.some(open))end(true)};
- function end(win){if(over)return;over=true;whole();const f=left/limit,stars=win?(f>.4&&used<2?3:f>.15?2:1):0;let rw={xp:5,gold:5};if(win)rw=clear(n,'s',stars);else award(rw);
-  endT=setTimeout(()=>result(n,'s',win,stars,win?'Secret uncovered!':'Time’s up',[`${objs.filter(o=>o.found).length} of ${total} found`],rw,exit),win?1800:900)}
+ function end(win){if(over)return;over=true;whole();const f=left/limit,stars=win?(f>.4&&used<2?3:f>.15?2:1):0;let rw={xp:5,gold:5};if(win)rw=solo?clearSolo(n,stars,'s'):clear(n,'s',stars);else award(rw);
+  endT=setTimeout(()=>result(n,'s',win,stars,win?'Secret uncovered!':'Time’s up',[`${objs.filter(o=>o.found).length} of ${total} found`],rw,exit,solo),win?1800:900)}
  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;if(paused)return;t++;if(!over&&sc.img.complete){left-=dt;if(left<=0){left=0;end(false)}}timer.textContent=clock(left*1000);timer.classList.toggle('low',left<20);
   if(intro<150&&sc.img.complete){intro++;const p=intro/150,e=p*p*(3-2*p);V.z=1.18-.18*e;V.x=(CW-W*V.z)*(CW<W?.05+.45*e:.5);V.y=H*(1-V.z)/2}
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b1236';g.fillRect(0,0,CW,H);
