@@ -101,3 +101,8 @@ canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none}
 #screen:not(.play):not(.menu-screen){background:radial-gradient(120% 60% at 50% 0,#2b3f8f,transparent),linear-gradient(#142048,#0a1630)}
 .card{box-shadow:0 0 0 4px #14503a,0 20px 50px #000b}
 .card:before{content:"";height:6px;margin:-8px 12px 0;border-radius:9px;background:repeating-linear-gradient(45deg,#e0404c 0 9px,#fff 9px 18px);flex:none}
+
+.chips{position:absolute;z-index:3;left:12px;top:calc(max(8px,env(safe-area-inset-top)) + 74px);display:flex;gap:6px;pointer-events:none}.chips span{background:#123a6ed9;border:1px solid #9fe8ff;border-radius:20px;padding:5px 11px;font:700 13px system-ui;color:#fff}
+.banner{position:absolute;z-index:3;left:0;right:0;top:27%;text-align:center;font:800 25px Georgia,serif;color:#fff;text-shadow:0 0 14px #4fd6ff,0 3px 5px #000;opacity:0;transform:scale(.7);transition:.35s;pointer-events:none}.banner.on{opacity:1;transform:none}
+.vign{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;box-shadow:inset 0 -90px 90px -20px #eaf6ff,inset 0 0 70px #7fb4ff}
+.avm{position:absolute;z-index:3;left:40px;right:40px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 14px);text-align:center;font:800 14px system-ui;color:#fff;text-shadow:0 2px 4px #000;display:none;pointer-events:none}.avm.on{display:block}.avm .meter{margin-top:5px;border:1px solid #fff}.avm .meter i{background:linear-gradient(90deg,#bfe6ff,#ff5a5a)}

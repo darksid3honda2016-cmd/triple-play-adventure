@@ -23,6 +23,9 @@ const FX={tap:t=>bell(86,t,.18,.045),
  bad:t=>tone(55,t,.2,.05,'sine',master,50),
  find:t=>[76,79,83,88].forEach((n,i)=>bell(n,t+i*.08,.55,.05)),
  win:t=>{[67,72,76,79,84].forEach((n,i)=>bell(n,t+i*.12,.8,.06));jingle(t+.6,.06);jingle(t+.8,.05)},
+ rumble:t=>{noise(t,1.6,.16,170);noise(t+.3,1.4,.1,110);tone(31,t,1.5,.07,'sine',master,26)},
+ power:t=>{[72,79,84,91].forEach((n,i)=>bell(n,t+i*.05,.4,.05));jingle(t+.2,.04)},
+ shield:t=>{bell(67,t,.6,.07);noise(t,.3,.07,2400,'bandpass')},
  crackle:t=>{for(let i=0;i<3;i++)noise(t+i*.05*Math.random()*3,.025,.012+Math.random()*.012,1200+Math.random()*1800,'bandpass')},
  lose:t=>[72,69,65,60].forEach((n,i)=>bell(n,t+i*.2,.6,.045))};
 export function sfx(k){if(!S.set.sfx)return;try{init();FX[k]?.(ac.currentTime+.005)}catch(e){}}
