@@ -145,3 +145,7 @@ section.orn{margin:16px 4px;padding:12px;display:flex;flex-direction:column;gap:
 .rchest{position:absolute;transform:translate(-50%,-50%);z-index:2;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-weight:800;text-shadow:0 2px 4px #000}.rchest img{width:62px}.rchest.locked img{filter:brightness(.6) saturate(.6)}.rchest.done{opacity:.55}.rchest.ready img{filter:drop-shadow(0 0 12px #ffd76a)}
 .boot .meter.big{width:70%}
 .mm>.brand,.mm>.road500,.mm>.cta,.mm>.games,.mm>.tabs,.mm>.mwal{flex:none}.cta{min-height:58px;justify-content:center}.heroart{min-height:40px}@media(max-height:620px){.game3 img{max-height:10vh}.mm{gap:6px}.road500 small{display:none}.road500 img{width:52px}}
+
+.tabs{grid-template-columns:repeat(5,1fr);gap:5px}.tab b{font-size:10px}.htabs button{font-size:11px;padding:10px 1px}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.board li{display:flex;gap:8px;align-items:center;background:#0b0f3c;border:1px solid #6d63c9;border-radius:11px;padding:8px 10px;animation:popin .3s}.board i{font-style:normal;width:26px}.board span{flex:1;text-align:left}.board li.me{border-color:#ffd76a;background:#4a2f10}
+input.nm{font:700 18px system-ui;padding:12px;border-radius:12px;border:2px solid #e8b84b;text-align:center;user-select:text;-webkit-user-select:text}

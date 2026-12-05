@@ -5,6 +5,7 @@ import {burst} from './burst.js';
 import {rush} from './rush.js';
 import {secrets,pic,CURIOS} from './secrets.js';
 import {art,hubTab,TABS,badge,story,STORY,chest,chestState,chestNeed,tutorial,installHelp,openGift} from './rewards.js';
+import {sync} from './leaderboard.js';
 import {allStars} from './rewards.js';
 import './touch.js';
 import {winter} from './winter.js';
@@ -14,10 +15,10 @@ const page=(title,back,...kids)=>{music('menu');return show(h('header',{},btn('â
 const wallet=()=>h('div',{class:'wallet'},h('span',{},`Rank ${level()}`),...[['gold',S.gold],['crystals',S.crystals],['star',S.stars],['relics',S.relics]].map(([k,v])=>h('span',{},icon(k),''+v)));
 /* ---------- main menu ---------- */
 const wal=()=>h('div',{class:'mwal'},...[['star',allStars(),()=>hub('rewards')],['crystals',S.crystals,()=>hub('shop')],['gold',S.gold,()=>hub('shop')]].map(([k,v,f])=>h('button',{onclick:()=>{sfx('tap');f()}},icon(k),h('b',{},v.toLocaleString()),h('i',{},'+'))),h('button',{class:'gear','aria-label':'Settings',onclick:()=>{sfx('tap');settings()}},icon('gear')));
-function menu(){music('menu');const n=current(),done=count(),en=h('span'),B=badge();
+function menu(){sync();music('menu');const n=current(),done=count(),en=h('span'),B=badge();
  const tap=(cls,fn,...k)=>h('button',{class:cls,onclick:()=>{sfx('tap');fn()}},...k);
  const game=(pic,t,fn)=>tap('game3',fn,art(pic),h('b',{},t));
- const TI={rewards:()=>art('gift'),collection:()=>icon('book'),events:()=>icon('star'),shop:()=>icon('bag')};
+ const TI={rewards:()=>art('gift'),collection:()=>icon('book'),events:()=>icon('star'),shop:()=>icon('bag'),leaders:()=>icon('trophy')};
  show(h('div',{class:'mm'},h('div',{class:'mbg'},art('castle','moon')),wal(),
   h('div',{class:'brand'},h('h1',{},'Triple-Play'),h('h2',{},'ADVENTURE')),
   h('div',{class:'heroart'},h('div',{class:'rays on'}),art('santa'),tap('en',energyInfo,icon('energy'),en),tap('en who',profile,icon('trophy'),'Rank '+level())),

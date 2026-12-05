@@ -1,5 +1,6 @@
 /* rewards hub: daily streak, gift openings, reward tiers, 3D skins, shop, events, story, tutorials */
 import * as T from 'three';
+import {leaders} from './leaderboard.js';
 import {buildHero} from './hero.js';
 import {S,save,award,sfx,h,btn,toast,modal,closeModal,level,current,count,clock,SKINS,MAX,$} from './core.js';
 import {icon,chips} from './icons.js';
@@ -75,15 +76,16 @@ function events(go){const cur=current(),next=Math.min(MAX,Math.ceil(cur/10)*10),
  return[h('section',{class:'orn'},h('h3',{},'★ Road to 500'),art('santa','wide'),h('div',{class:'meter big'},h('i',{style:`width:${done/MAX*100}%`})),h('p',{},`${done} / ${MAX} levels`),btn('Open the road',go.road,'big')),
   h('section',{class:'orn'},h('h3',{},`❄ Winter Festival · Level ${next}`),h('p',{},'Every 10th level is a special event: Frost King battle, double stage rewards, and an epic gift for clearing all three stages.'),btn(cur>=next||S.set.tester?'Go to event':`${next-cur} level${next-cur===1?'':'s'} to go`,()=>go.road(next),'alt')),
   h('section',{class:'orn'},h('h3',{},'📖 The Story'),art('book','wide'),...STORY.map(([at,t],i)=>{const ok=S.set.tester||cur>=at||(at===500&&done>=MAX);return h('button',{class:'row card2'+(ok?'':' lock'),onclick:()=>{sfx('tap');ok?story(i):toast('Unlocks at level '+at)}},h('span',{},ok?t:'???',h('small',{},'Level '+at)),h('b',{},ok?(S.story.includes(i)?'✓':'NEW'):'🔒'))}))]}
-export const TABS=[['rewards','Rewards'],['collection','Collection'],['events','Events'],['shop','Shop']];
+export const TABS=[['rewards','Rewards'],['collection','Collection'],['events','Events'],['shop','Shop'],['leaders','Leaders']];
 /* draws one tab into the page and returns a cleanup function */
-export function hubTab(tab,body,go,extra){const timers=[];let v=null,dead=false;
+export function hubTab(tab,body,go,extra){const timers=[];let v=null,dead=false,off=null;
+ if(tab==='leaders')off=leaders(body);
  const redraw=()=>go.hub(tab);
  if(tab==='rewards')body.append(streakPanel(redraw,timers),h('section',{class:'orn'},h('h3',{},'🎁 Gift Box Openings'),art('giftopen','wide float'),giftRow(redraw),h('p',{},'Earn gifts from day 7, star chests, reward tiers and every 10th level.')),tiers(redraw));
  if(tab==='collection'){v=viewer();body.append(skins(v),...extra())}
  if(tab==='shop')body.append(...shop(redraw));
  if(tab==='events')body.append(...events(go));
- return()=>{if(dead)return;dead=true;timers.forEach(clearInterval);v?.stop()}}
+ return()=>{if(dead)return;dead=true;timers.forEach(clearInterval);v?.stop();off?.()}}
 export const badge=()=>(dailyState().claimed?0:1)+S.gifts.common+S.gifts.epic;
 const TUT={b:['Mystic Burst',['Drag to aim, lift your finger to shoot.','Match 3 colours to pop them. Loose bubbles fall.','Tap a bomb, rainbow or fire shot to load it.','Hit frozen bubbles twice. Pop beside locks to free them.','Beat the clock before the ceiling reaches the line.']],
  r:['Frostline Rush',['Swipe left or right to change lanes.','Swipe up to jump gaps, logs and sleds.','Swipe down to slide under candy-cane gates.','Grab Magnet, Shield and Boost.','When the avalanche comes, grab coins to push it back.']],

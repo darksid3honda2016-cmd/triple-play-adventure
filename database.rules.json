@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "boards": {
+      "$game": {
+        ".read": "$game === 'b' || $game === 'r' || $game === 's'",
+        ".indexOn": "s",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && ($game === 'b' || $game === 'r' || $game === 's')",
+          ".validate": "newData.hasChildren(['n','s','t'])",
+          "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 14" },
+          "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && (($game === 'r' && newData.val() <= 200000) || ($game !== 'r' && newData.val() <= 3000)) && (!data.exists() || newData.val() >= data.val())" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
