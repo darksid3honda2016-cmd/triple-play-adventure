@@ -1,2 +1,2 @@
-/* online leaderboards: paste the two values from your Firebase project (both are safe to be public) */
-export const CFG={url:'',key:''};
+/* online leaderboards: Firebase web values (safe to be public; database.rules.json protects the data) */
+export const CFG={url:'https://triple-play-adventures-default-rtdb.firebaseio.com',key:'AIzaSyAd4yT4VVgQ1AvW77dcHjtlhfS6vgqdesA'};
